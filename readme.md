@@ -1,5 +1,10 @@
 前段时间失业, 没鸡巴屌事. 按一些规划, 对单片机也要玩玩, 免得手生.
 
+
+基于mx创建的makefile项目模板, 这里仅po出f103ze的一个, 基于这个改进makefile为静态编译hal-lib目的只是节省编译外设库函数时间, 
+
+用vscode+cortex-debug就是开发环境了, bear用于创建compile_commands.json.
+
 那么根据一些文章的思路, 咱也整点简单的用在裸机上的状态机+事件驱动框架.
 
 

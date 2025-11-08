@@ -1,0 +1,243 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "STM32F103ZE (RAM run @0x20000000)",
+            "type": "cortex-debug",
+            "request": "launch",
+            "servertype": "openocd",
+            "cwd": "${workspaceRoot}",
+            "executable": "${workspaceRoot}/build/stm32mx.elf",
+            "gdbpath": "/opt/arm/arm-gnu-toolchain-14.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gdb", 
+            "device": "STM32F103ZE",
+            "interface": "swd",
+            "configFiles": [
+                "interface/jlink.cfg",
+                "target/stm32f1x.cfg"
+            ],
+            "svdFile": "${workspaceRoot}/STM32F103.svd",
+            "showDevDebugOutput": "raw",
+
+            "preLaunchCommands": [
+                "monitor reset init",
+                "monitor sleep 100",
+                "load",
+                "monitor mww 0xE000ED08 0x20000000",
+                "monitor halt"
+            ],
+            "postLaunchCommands": [
+                "monitor sleep 100",
+                "set $sp = *((unsigned int*)0x20000000)",
+                "set $pc = *((unsigned int*)0x20000004)",
+                "break ResetHandler",
+                "break main",
+                // "monitor sleep 100",
+                "continue"
+            ],
+            "runToEntryPoint": "main",
+            // "runToEntryPoint": false,
+            "preResetCommands": [], 
+            "postRestartCommands": [],
+            "showDisassembly": "auto",
+            "symbolSearchPath": "${workspaceFolder}/build"
+        },
+        {
+            //插件: Native Debug, by webfreak
+            //先运行: openocd -f interface/jlink.cfg -c 'transport select swd' -f target/stm32f1x.cfg
+            "type": "gdb",
+            "request": "attach",
+            "name": "STM32F103ZE GDB Remote Debug In Ram",
+            "target": ":3333",
+            "remote": true,
+            "cwd": "${workspaceRoot}",
+            "executable": "${workspaceFolder}/build/stm32mx.elf",
+            "valuesFormatting": "parseText",
+            "svdFile": "${workspaceRoot}/STM32F103.svd",
+            "gdbpath": "/opt/arm/arm-gnu-toolchain-14.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gdb", 
+            "autorun": [
+                "monitor reset halt",
+                "monitor sleep 100",
+                "load",
+                "monitor mww 0xE000ED08 0x20000000",
+                "set $sp = *((unsigned int*)0x20000000)",
+                "set $pc = *((unsigned int*)0x20000004)",
+                "break ResetHandler",
+                "break main",
+                // "monitor sleep 100",
+                "continue"
+            ],
+            "runToEntryPoint": "main",
+            // "runToEntryPoint": false,
+            "showDisassembly": "auto",
+            "symbolSearchPath": "${workspaceFolder}/build"
+        },
+        {
+            "name": "Debug STM32F103ZE Flash",
+            "type": "cortex-debug",
+            "request": "launch",
+            "servertype": "jlink",
+            "device": "STM32F103ZE",
+            "interface": "swd",
+            "executable": "${workspaceFolder}/build/stm32mx.elf",
+            "runToEntryPoint": "main",
+            "svdFile": "${workspaceFolder}/STM32F103ZE.svd",
+            // "preLaunchTask": "build",
+            "showDevDebugOutput": "raw",
+            "postRestartSessionCommands": [
+                "monitor reset halt"
+            ],
+            "postLaunchCommands": [
+                "break main",
+                "continue"
+            ],
+        },
+        {
+            //插件: Native Debug, by webfreak
+            //先运行: openocd -f interface/jlink.cfg -c 'transport select swd' -f target/stm32f1x.cfg
+            "type": "gdb",
+            "request": "attach",    // 修改为 launch模式 无法运行
+            "name": "STM32F103ZE GDB Remote Debug In Flash",
+            "target": ":3333",
+            "remote": true,
+            "cwd": "${workspaceRoot}",
+            "executable": "${workspaceFolder}/build/stm32mx.elf",
+            "valuesFormatting": "parseText",
+            "svdFile": "${workspaceRoot}/STM32F103.svd",
+            "gdbpath": "/opt/arm/arm-gnu-toolchain-14.3.rel1-x86_64-arm-none-eabi/bin/arm-none-eabi-gdb", 
+            "autorun": [
+                "monitor reset halt",
+                "monitor sleep 100",
+                // "monitor program ${workspaceFolder}/build/stm32mx.elf verify reset exit",
+                "monitor program ${workspaceFolder}/build/stm32mx.elf verify",
+                "monitor reset halt",
+                "break main",
+                "continue"
+            ],
+            "runToEntryPoint": "main", // 在 attach模式 下不工作
+            // "runToEntryPoint": false,
+            "showDisassembly": "auto",
+            "symbolSearchPath": "${workspaceFolder}/build"
+        },
+        {
+            //插件: cortex-debug, by marus25
+            //先运行: openocd -f interface/jlink.cfg -c 'transport select swd' -f target/stm32f1x.cfg
+            "name": "STM32F103ZE Debug (External OpenOCD)",
+            "type": "cortex-debug",
+            "request": "launch",
+            "executable": "${workspaceFolder}/build/stm32mx.elf",
+            "cwd": "${workspaceRoot}",
+            "servertype": "external",          // 重点：表示使用外部已运行的 GDB server
+            "gdbTarget": "localhost:3333",     // 手动启动的 OpenOCD GDB server 地址
+            "device": "STM32F103ZE",
+            "svdFile": "${workspaceRoot}/STM32F103.svd",
+            "runToEntryPoint": "main",
+            "armToolchainPath": "/opt/arm/arm-gnu-toolchain-14.3.rel1-x86_64-arm-none-eabi/bin",
+            "postLaunchCommands": [
+                "monitor reset halt",
+                // "break main",
+                // "continue"
+            ]
+        },
+        {
+            //插件: cortex-debug, by marus25
+            //先运行: openocd -f interface/jlink.cfg -c 'transport select swd' -f target/stm32f1x.cfg
+            "name": "STM32F103ZE (RAM run @0x20000000, External OpenOCD)",
+            "type": "cortex-debug",
+            "request": "launch",
+            "servertype": "external",               // 改为 external，不启动 OpenOCD
+            "gdbTarget": "localhost:3333",          // 手动启动的 OpenOCD GDB server
+            "cwd": "${workspaceRoot}",
+            "executable": "${workspaceRoot}/build/stm32mx.elf",
+            "device": "STM32F103ZE",
+            "svdFile": "${workspaceRoot}/STM32F103.svd",
+            "showDevDebugOutput": "raw",
+
+            "preLaunchCommands": [
+                "monitor reset init",
+                "monitor sleep 100",
+                "load",                                      // Flash/ELF load，如果是RAM run，GDB会load到RAM
+                "monitor mww 0xE000ED08 0x20000000",       // 设置MSP指针
+                "monitor halt"
+            ],
+            "postLaunchCommands": [
+                "monitor sleep 100",
+                "set $sp = *((unsigned int*)0x20000000)",
+                "set $pc = *((unsigned int*)0x20000004)",
+                // "break ResetHandler",
+                // "break main",
+                // "continue"
+            ],
+            "runToEntryPoint": "main",
+            "preResetCommands": [],
+            "postRestartCommands": [],
+            "showDisassembly": "auto",
+            "symbolSearchPath": "${workspaceFolder}/build"
+        },
+        {
+            // 插件: cortex-debug, by marus25
+            // 调试方式: 使用外部已运行的 J-Link GDB Server
+            // 启动命令示例 (任选其一):
+            //   JLinkGDBServerCLExe -device STM32F103ZE -if SWD -speed 5000 -noexit -nogui
+            //   JLinkGDBServer -noexit -nogui -if SWD -device STM32F103ZE
+            //
+            // 启动后会显示:
+            //   "Waiting for GDB connection..."
+            // 然后在 VSCode 中按 F5 启动调试
+            //
+            "name": "STM32F103ZE Debug (External J-Link)",
+            "type": "cortex-debug",
+            "request": "launch",
+            "executable": "${workspaceFolder}/build/stm32mx.elf",
+            "cwd": "${workspaceRoot}",
+            "servertype": "external",          // 重点：使用外部已运行的 GDB Server
+            "gdbTarget": "localhost:2331",     // J-Link GDB Server 默认端口 (OpenOCD 是 3333)
+            "device": "STM32F103ZE",
+            "svdFile": "${workspaceRoot}/STM32F103.svd",
+            "runToEntryPoint": "main",
+            "armToolchainPath": "/opt/arm/arm-gnu-toolchain-14.3.rel1-x86_64-arm-none-eabi/bin",
+
+            "postLaunchCommands": [
+                "monitor reset",           // 复位并停在复位后
+                "monitor sleep 100",
+                "monitor halt", 
+                // "break main",                 // 可选：在 main 处断点
+                // "continue"                    // 可选：自动运行
+            ]
+        },
+        {
+            // 插件: cortex-debug, by marus25
+            // 需要手动运行 JLinkGDBServer，例如：
+            //   JLinkGDBServerCLExe -device STM32F103ZE -if SWD -speed 5000 -noexit -nogui
+            // 或
+            //   JLinkGDBServer -noexit -nogui -if swd -device STM32F103ZE
+            "name": "STM32F103ZE (RAM run @0x20000000, External J-Link)",
+            "type": "cortex-debug",
+            "request": "launch",
+            "servertype": "external",              // 不自动启动 GDB Server
+            "gdbTarget": "localhost:2331",         // J-Link GDB Server 默认端口
+            "cwd": "${workspaceRoot}",
+            "executable": "${workspaceRoot}/build/stm32mx.elf",
+            "device": "STM32F103ZE",
+            "svdFile": "${workspaceRoot}/STM32F103.svd",
+            "showDevDebugOutput": "raw",
+
+            "preLaunchCommands": [
+                "monitor reset",
+                "monitor sleep 100",
+                "load",                                   // 加载 ELF 到 RAM
+                "monitor mww 0xE000ED08 0x20000000",     // 设置向量表地址 (VTOR)
+                "monitor halt"
+            ],
+            "postLaunchCommands": [
+                "monitor sleep 100",
+                "set $sp = *((unsigned int*)0x20000000)",  // 初始化栈指针
+                "set $pc = *((unsigned int*)0x20000004)",  // 初始化程序计数器
+                // "break main",                            // 可选: 直接断到 main
+                // "continue"
+            ],
+            "runToEntryPoint": "main",
+            "showDisassembly": "auto",
+            "symbolSearchPath": "${workspaceFolder}/build"
+        }
+    ]
+}
